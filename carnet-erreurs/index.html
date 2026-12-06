@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet d'erreurs QCM</title>
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --text: #1f2330;
+    --muted: #6b7280;
+    --border: #e3e6ee;
+    --primary: #4f46e5;
+    --primary-soft: #eef0ff;
+    --danger: #dc2626;
+    --danger-soft: #fdecec;
+    --ok: #15803d;
+    --ok-soft: #e7f6ec;
+    --warn: #b45309;
+    --warn-soft: #fff4e0;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(20, 24, 40, .06), 0 6px 20px rgba(20, 24, 40, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12141b;
+      --card: #1b1e28;
+      --text: #e8eaf0;
+      --muted: #9aa1b2;
+      --border: #2b2f3c;
+      --primary: #8b85ff;
+      --primary-soft: #262646;
+      --danger: #f87171;
+      --danger-soft: #3a1f22;
+      --ok: #4ade80;
+      --ok-soft: #1b3326;
+      --warn: #fbbf24;
+      --warn-soft: #3a2e15;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* ---------- Layout ---------- */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 900px; margin: 0 auto;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px;
+  }
+  .logo { font-weight: 700; font-size: 1.1rem; margin-right: auto; white-space: nowrap; }
+  nav { display: flex; gap: 4px; }
+  nav a {
+    text-decoration: none; color: var(--muted);
+    padding: 8px 14px; border-radius: 10px; font-weight: 500;
+  }
+  nav a.active { background: var(--primary-soft); color: var(--primary); }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 110px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+
+  /* ---------- Generic ---------- */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .btn {
+    border: 1px solid var(--border); background: var(--card);
+    padding: 9px 16px; border-radius: 10px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-danger { color: var(--danger); }
+  .btn-danger:hover { border-color: var(--danger); background: var(--danger-soft); }
+  .btn-ok { color: var(--ok); }
+  .btn-ok:hover { border-color: var(--ok); background: var(--ok-soft); }
+  .btn-sm { padding: 5px 10px; font-size: .85rem; }
+  .icon-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 6px 8px; border-radius: 8px;
+  }
+  .icon-btn:hover { background: var(--bg); color: var(--text); }
+  .muted { color: var(--muted); }
+  .tag {
+    display: inline-block; font-size: .78rem; font-weight: 600;
+    padding: 2px 10px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary);
+  }
+  .count-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: .8rem; font-weight: 700;
+    padding: 2px 9px; border-radius: 999px;
+  }
+  .lvl1 { background: var(--ok-soft); color: var(--ok); }
+  .lvl2 { background: var(--warn-soft); color: var(--warn); }
+  .lvl3 { background: var(--danger-soft); color: var(--danger); }
+  kbd {
+    font-size: .75rem; border: 1px solid var(--border); border-bottom-width: 2px;
+    border-radius: 5px; padding: 0 5px; color: var(--muted);
+  }
+
+  /* ---------- Accueil ---------- */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { padding: 14px 16px; }
+  .stat .num { font-size: 1.6rem; font-weight: 700; }
+  .stat .lbl { font-size: .85rem; color: var(--muted); }
+
+  .flash { padding: 24px; min-height: 260px; display: flex; flex-direction: column; }
+  .flash-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .flash-top .spacer { flex: 1; }
+  .flash-q { font-size: 1.2rem; font-weight: 600; white-space: pre-wrap; margin: 4px 0 18px; }
+  .answer-block { border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; white-space: pre-wrap; }
+  .answer-block .lbl { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: 2px; }
+  .ans-wrong { background: var(--danger-soft); }
+  .ans-wrong .lbl { color: var(--danger); }
+  .ans-right { background: var(--ok-soft); }
+  .ans-right .lbl { color: var(--ok); }
+  .ans-expl { background: var(--primary-soft); }
+  .ans-expl .lbl { color: var(--primary); }
+  .flash-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 14px; }
+  .flash-actions .grow { flex: 1; }
+  .reveal-btn { width: 100%; justify-content: center; padding: 14px; font-size: 1rem; }
+  .fade-in { animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .empty { text-align: center; padding: 40px 20px; }
+  .empty .big { font-size: 2.5rem; }
+
+  .home-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  select, input[type=text], input[type=search], textarea {
+    border: 1px solid var(--border); background: var(--card);
+    border-radius: 10px; padding: 9px 12px; width: 100%;
+  }
+  select:focus, input:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: transparent; }
+  .home-filter select { width: auto; }
+
+  /* ---------- Carnet ---------- */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar input[type=search] { flex: 1; min-width: 180px; }
+  .toolbar select { width: auto; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--card);
+    padding: 5px 12px; border-radius: 999px; font-size: .88rem;
+  }
+  .chip .n { color: var(--muted); margin-left: 4px; font-size: .8rem; }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .chip.active .n { color: rgba(255,255,255,.8); }
+
+  .subject-group { margin-bottom: 26px; }
+  .subject-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 1.05rem; }
+  .subject-title .line { flex: 1; height: 1px; background: var(--border); }
+
+  .err { padding: 14px 16px; margin-bottom: 10px; }
+  .err.mastered { opacity: .6; }
+  .err-head { display: flex; align-items: flex-start; gap: 10px; }
+  .err-q { flex: 1; font-weight: 600; white-space: pre-wrap; cursor: pointer; }
+  .err-meta { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+  .err-body { margin-top: 10px; display: none; }
+  .err.open .err-body { display: block; }
+  .err-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* ---------- FAB + Modal ---------- */
+  .fab {
+    position: fixed; right: 22px; bottom: 22px; z-index: 20;
+    background: var(--primary); color: #fff; border: none;
+    border-radius: 999px; padding: 14px 22px; font-weight: 600; font-size: 1rem;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, .35);
+  }
+  .fab:hover { filter: brightness(1.08); }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(10, 12, 20, .45); z-index: 30;
+    display: none; align-items: flex-start; justify-content: center;
+    padding: 5vh 12px; overflow-y: auto;
+  }
+  .overlay.open { display: flex; }
+  .modal { width: 100%; max-width: 560px; padding: 22px; }
+  .modal h3 { margin: 0 0 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+  .field .hint { font-weight: 400; color: var(--muted); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  textarea { resize: vertical; min-height: 44px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+  .dup-warning {
+    display: none; background: var(--warn-soft); color: var(--warn);
+    border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin-bottom: 12px;
+  }
+  .dup-warning.show { display: block; }
+  .dup-warning button { margin-top: 6px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 10px;
+    opacity: 0; pointer-events: none; transition: .25s; z-index: 40; font-weight: 500;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+
+  .settings-section { padding: 18px; margin-bottom: 14px; }
+  .settings-section p { margin: 0 0 10px; }
+  .subj-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .subj-item { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border: 1px solid var(--border); border-radius: 999px; }
+
+  @media (max-width: 600px) {
+    .header-inner { flex-wrap: wrap; }
+    .logo { width: 100%; }
+    nav { width: 100%; }
+    nav a { flex: 1; text-align: center; padding: 8px 4px; }
+    .row { grid-template-columns: 1fr; }
+    .fab { right: 14px; bottom: 14px; }
+    .flash { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">📒 Carnet d'erreurs</div>
+    <nav>
+      <a href="#accueil" data-view="accueil">Accueil</a>
+      <a href="#carnet" data-view="carnet">Mon carnet</a>
+      <a href="#reglages" data-view="reglages">Réglages</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= ACCUEIL ================= -->
+  <section class="view" id="view-accueil">
+    <div class="stats" id="stats"></div>
+
+    <div class="home-filter">
+      <h2 style="margin:0; margin-right:auto">🔁 Une erreur au hasard</h2>
+      <select id="home-subject" aria-label="Filtrer par matière"></select>
+    </div>
+    <div class="card flash" id="flash"></div>
+    <p class="muted" style="font-size:.85rem; margin-top:10px">
+      Raccourcis : <kbd>Espace</kbd> révéler · <kbd>→</kbd> suivante · <kbd>R</kbd> encore ratée · <kbd>S</kbd> je savais · <kbd>N</kbd> nouvelle erreur
+    </p>
+  </section>
+
+  <!-- ================= CARNET ================= -->
+  <section class="view" id="view-carnet">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="🔎 Rechercher dans les questions, réponses, chapitres…">
+      <select id="sort" aria-label="Trier">
+        <option value="count">Trier : plus répétées d'abord</option>
+        <option value="recent">Trier : plus récentes d'abord</option>
+        <option value="old">Trier : plus anciennes d'abord</option>
+      </select>
+      <select id="status-filter" aria-label="Statut">
+        <option value="active">À travailler</option>
+        <option value="all">Toutes</option>
+        <option value="mastered">Maîtrisées</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+  </section>
+
+  <!-- ================= RÉGLAGES ================= -->
+  <section class="view" id="view-reglages">
+    <div class="card settings-section">
+      <h2>Matières</h2>
+      <p class="muted">Les matières proposées dans le formulaire. Tu peux aussi en taper une nouvelle directement en ajoutant une erreur.</p>
+      <div class="subj-list" id="subj-list"></div>
+      <form id="add-subj-form" style="display:flex; gap:8px">
+        <input type="text" id="new-subj" placeholder="Nouvelle matière…">
+        <button class="btn btn-primary" type="submit">Ajouter</button>
+      </form>
+    </div>
+    <div class="card settings-section">
+      <h2>Sauvegarde</h2>
+      <p class="muted">Tes erreurs sont enregistrées dans ce navigateur. Exporte-les régulièrement pour ne rien perdre ou pour les transférer sur un autre appareil.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn" id="export-btn">⬇️ Exporter (JSON)</button>
+        <button class="btn" id="import-btn">⬆️ Importer</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+        <button class="btn btn-danger" id="wipe-btn">🗑️ Tout effacer</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab" title="Ajouter une erreur (N)">＋ Ajouter une erreur</button>
+
+<!-- ================= MODAL AJOUT / ÉDITION ================= -->
+<div class="overlay" id="overlay">
+  <form class="card modal" id="err-form" autocomplete="off">
+    <h3 id="form-title">Nouvelle erreur</h3>
+    <input type="hidden" id="f-id">
+    <div class="row">
+      <div class="field">
+        <label for="f-subject">Matière *</label>
+        <input type="text" id="f-subject" list="subject-options" required placeholder="ex. Biochimie">
+        <datalist id="subject-options"></datalist>
+      </div>
+      <div class="field">
+        <label for="f-chapter">Chapitre <span class="hint">(facultatif)</span></label>
+        <input type="text" id="f-chapter" list="chapter-options" placeholder="ex. Glycolyse">
+        <datalist id="chapter-options"></datalist>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-question">Question / item du QCM *</label>
+      <textarea id="f-question" rows="2" required placeholder="Recopie l'énoncé ou l'item sur lequel tu t'es trompé"></textarea>
+    </div>
+    <div class="dup-warning" id="dup-warning">
+      ⚠️ Une erreur très proche existe déjà : « <span id="dup-text"></span> »
+      <br><button type="button" class="btn btn-sm" id="dup-inc">+1 répétition sur celle-ci au lieu d'en créer une nouvelle</button>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="f-wrong">Ma réponse (fausse)</label>
+        <textarea id="f-wrong" rows="2" placeholder="ex. Vrai"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-right">Bonne réponse *</label>
+        <textarea id="f-right" rows="2" required placeholder="ex. Faux"></textarea>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-expl">Pourquoi / la règle à retenir</label>
+      <textarea id="f-expl" rows="3" placeholder="Explication, piège, moyen mnémotechnique…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="cancel-btn">Annuler</button>
+      <button type="submit" class="btn" id="save-another-btn" data-another="1">Enregistrer + nouvelle</button>
+      <button type="submit" class="btn btn-primary" id="save-btn">Enregistrer</button>
+    </div>
+    <p class="muted" style="font-size:.8rem; margin:8px 0 0; text-align:right"><kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour enregistrer · <kbd>Échap</kbd> pour fermer</p>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Stockage ----------
+  const KEY = "carnet-erreurs-v1";
+  const DEFAULT_SUBJECTS = [
+    "Biochimie", "Biologie cellulaire", "Histologie", "Santé publique",
+    "Chimie", "Physique", "Maths", "Communication / Déontologie"
+  ];
+
+  function load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY));
+      if (raw && Array.isArray(raw.errors)) {
+        return { errors: raw.errors, subjects: raw.subjects || DEFAULT_SUBJECTS.slice(), lastSubject: raw.lastSubject || "" };
+      }
+    } catch (e) { /* données corrompues : on repart de zéro */ }
+    return { errors: [], subjects: DEFAULT_SUBJECTS.slice(), lastSubject: "" };
+  }
+  let state = load();
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+  // ---------- Utilitaires ----------
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const fmtDate = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  const lvl = (n) => (n >= 4 ? "lvl3" : n >= 2 ? "lvl2" : "lvl1");
+  const fois = (n) => `${n} fois`;
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function allSubjects() {
+    const set = new Set(state.subjects);
+    state.errors.forEach((e) => set.add(e.subject));
+    return [...set].sort((a, b) => a.localeCompare(b, "fr"));
+  }
+  const findErr = (id) => state.errors.find((e) => e.id === id);
+
+  function incrementError(e) {
+    e.count = (e.count || 1) + 1;
+    e.lastWrong = Date.now();
+    e.mastered = false;
+    e.streak = 0;
+    save();
+  }
+
+  // ---------- Navigation ----------
+  function route() {
+    const v = (location.hash || "#accueil").slice(1);
+    const view = ["accueil", "carnet", "reglages"].includes(v) ? v : "accueil";
+    document.querySelectorAll(".view").forEach((el) => el.classList.toggle("active", el.id === "view-" + view));
+    document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === view));
+    renderAll();
+  }
+  window.addEventListener("hashchange", route);
+
+  function renderAll() {
+    renderStats();
+    renderHomeSubjects();
+    if (!current || !findErr(current.id)) pickRandom();
+    renderFlash();
+    renderChips();
+    renderList();
+    renderSettings();
+  }
+
+  // ---------- Accueil : stats ----------
+  function renderStats() {
+    const errs = state.errors;
+    const active = errs.filter((e) => !e.mastered);
+    const total = errs.reduce((s, e) => s + (e.count || 1), 0);
+    const bySubj = {};
+    active.forEach((e) => (bySubj[e.subject] = (bySubj[e.subject] || 0) + (e.count || 1)));
+    const worst = Object.entries(bySubj).sort((a, b) => b[1] - a[1])[0];
+    $("#stats").innerHTML = `
+      <div class="card stat"><div class="num">${active.length}</div><div class="lbl">erreurs à travailler</div></div>
+      <div class="card stat"><div class="num">${total}</div><div class="lbl">erreurs commises au total</div></div>
+      <div class="card stat"><div class="num">${errs.length - active.length}</div><div class="lbl">maîtrisées ✓</div></div>
+      <div class="card stat"><div class="num" style="font-size:1.1rem; padding-top:8px">${worst ? esc(worst[0]) : "—"}</div><div class="lbl">matière la plus fragile</div></div>`;
+  }
+
+  function renderHomeSubjects() {
+    const sel = $("#home-subject");
+    const val = sel.value;
+    const used = [...new Set(state.errors.filter((e) => !e.mastered).map((e) => e.subject))].sort((a, b) => a.localeCompare(b, "fr"));
+    sel.innerHTML = `<option value="">Toutes les matières</option>` + used.map((s) => `<option ${s === val ? "selected" : ""}>${esc(s)}</option>`).join("");
+  }
+
+  // ---------- Accueil : carte aléatoire ----------
+  let current = null;     // erreur affichée
+  let revealed = false;
+  let lastIds = [];       // évite de revoir tout de suite les mêmes
+
+  function pool() {
+    const subj = $("#home-subject").value;
+    return state.errors.filter((e) => !e.mastered && (!subj || e.subject === subj));
+  }
+
+  // Tirage pondéré : plus une erreur a été répétée, plus elle revient souvent.
+  function pickRandom() {
+    const p = pool();
+    revealed = false;
+    if (!p.length) { current = null; return; }
+    let candidates = p.filter((e) => !lastIds.includes(e.id));
+    if (!candidates.length) candidates = p.filter((e) => !current || e.id !== current.id);
+    if (!candidates.length) candidates = p;
+    const weights = candidates.map((e) => (e.count || 1) + 0.5);
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    let chosen = candidates[candidates.length - 1];
+    for (let i = 0; i < candidates.length; i++) {
+      r -= weights[i];
+      if (r <= 0) { chosen = candidates[i]; break; }
+    }
+    current = chosen;
+    lastIds.push(chosen.id);
+    const memory = Math.min(5, Math.floor(p.length / 2));
+    while (lastIds.length > memory) lastIds.shift();
+  }
+
+  function renderFlash() {
+    const box = $("#flash");
+    if (!state.errors.length) {
+      box.innerHTML = `<div class="empty"><div class="big">📭</div>
+        <p><strong>Ton carnet est vide.</strong><br><span class="muted">Ajoute ta première erreur de QCM pour qu'elle réapparaisse ici.</span></p>
+        <button class="btn btn-primary" data-act="new">＋ Ajouter une erreur</button></div>`;
+      return;
+    }
+    if (!current) {
+      box.innerHTML = `<div class="empty"><div class="big">🎉</div>
+        <p><strong>Aucune erreur à revoir${$("#home-subject").value ? " dans cette matière" : ""}.</strong><br>
+        <span class="muted">Tout est marqué comme maîtrisé. Bravo !</span></p></div>`;
+      return;
+    }
+    const e = current;
+    const streak = e.streak || 0;
+    box.innerHTML = `<div class="fade-in" style="display:flex; flex-direction:column; flex:1">
+      <div class="flash-top">
+        <span class="tag">${esc(e.subject)}</span>
+        ${e.chapter ? `<span class="muted" style="font-size:.85rem">· ${esc(e.chapter)}</span>` : ""}
+        <span class="spacer"></span>
+        <span class="count-badge ${lvl(e.count)}" title="Nombre de fois où tu t'es trompé">✗ ${fois(e.count)}</span>
+      </div>
+      <div class="flash-q">${esc(e.question)}</div>
+      ${revealed ? `
+        ${e.wrong ? `<div class="answer-block ans-wrong"><span class="lbl">Ce que j'avais répondu</span>${esc(e.wrong)}</div>` : ""}
+        <div class="answer-block ans-right"><span class="lbl">Bonne réponse</span>${esc(e.right)}</div>
+        ${e.expl ? `<div class="answer-block ans-expl"><span class="lbl">À retenir</span>${esc(e.expl)}</div>` : ""}
+        ${streak ? `<p class="muted" style="font-size:.85rem; margin:4px 0 0">Réussie ${streak} fois d'affilée${streak >= 3 ? " — tu peux la marquer comme maîtrisée !" : ""}</p>` : ""}
+        <div class="flash-actions">
+          <button class="btn btn-danger" data-act="again">✗ Encore ratée (+1)</button>
+          <button class="btn btn-ok" data-act="knew">✓ Je savais</button>
+          <span class="grow"></span>
+          <button class="btn" data-act="master" title="Ne plus l'afficher sur l'accueil">⭐ Maîtrisée</button>
+          <button class="btn btn-primary" data-act="next">Suivante →</button>
+        </div>` : `
+        <div class="flash-actions">
+          <button class="btn btn-primary reveal-btn" data-act="reveal">👁️ Afficher la réponse</button>
+        </div>`}
+    </div>`;
+  }
+
+  function flashAction(act) {
+    if (act === "new") return openForm();
+    if (!current) return;
+    if (act === "reveal") { revealed = true; renderFlash(); return; }
+    if (act === "again") { incrementError(current); toast("Noté : +1 répétition"); }
+    if (act === "knew") { current.streak = (current.streak || 0) + 1; current.lastSeen = Date.now(); save(); }
+    if (act === "master") { current.mastered = true; save(); toast("Marquée comme maîtrisée ⭐"); }
+    pickRandom();
+    renderStats(); renderHomeSubjects(); renderFlash(); renderChips(); renderList();
+  }
+
+  $("#flash").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-act]");
+    if (b) flashAction(b.dataset.act);
+  });
+  $("#home-subject").addEventListener("change", () => { lastIds = []; pickRandom(); renderFlash(); });
+
+  // ---------- Carnet ----------
+  let activeSubject = "";
+
+  function filtered() {
+    const q = norm($("#search").value);
+    const status = $("#status-filter").value;
+    return state.errors.filter((e) => {
+      if (status === "active" && e.mastered) return false;
+      if (status === "mastered" && !e.mastered) return false;
+      if (q && !norm([e.subject, e.chapter, e.question, e.wrong, e.right, e.expl].join(" ")).includes(q)) return false;
+      return true;
+    });
+  }
+
+  function renderChips() {
+    const list = filtered();
+    const counts = {};
+    list.forEach((e) => (counts[e.subject] = (counts[e.subject] || 0) + 1));
+    const subjects = Object.keys(counts).sort((a, b) => a.localeCompare(b, "fr"));
+    if (activeSubject && !counts[activeSubject]) activeSubject = "";
+    $("#chips").innerHTML =
+      `<button class="chip ${!activeSubject ? "active" : ""}" data-subj="">Toutes<span class="n">${list.length}</span></button>` +
+      subjects.map((s) => `<button class="chip ${s === activeSubject ? "active" : ""}" data-subj="${esc(s)}">${esc(s)}<span class="n">${counts[s]}</span></button>`).join("");
+  }
+
+  function sortFn() {
+    const mode = $("#sort").value;
+    if (mode === "recent") return (a, b) => (b.lastWrong || b.createdAt) - (a.lastWrong || a.createdAt);
+    if (mode === "old") return (a, b) => a.createdAt - b.createdAt;
+    return (a, b) => (b.count - a.count) || ((b.lastWrong || b.createdAt) - (a.lastWrong || a.createdAt));
+  }
+
+  const openIds = new Set();
+
+  function errCard(e) {
+    return `<div class="card err ${e.mastered ? "mastered" : ""} ${openIds.has(e.id) ? "open" : ""}" data-id="${e.id}">
+      <div class="err-head">
+        <span class="count-badge ${lvl(e.count)}" title="Nombre de fois où tu t'es trompé">✗ ${e.count}</span>
+        <div style="flex:1">
+          <div class="err-q" data-act="toggle">${esc(e.question)}</div>
+          <div class="err-meta">${e.chapter ? esc(e.chapter) + " · " : ""}ajoutée le ${fmtDate(e.createdAt)}${e.lastWrong ? " · dernière erreur le " + fmtDate(e.lastWrong) : ""}${e.mastered ? " · ⭐ maîtrisée" : ""}</div>
+        </div>
+        <button class="btn btn-sm btn-danger" data-act="inc" title="Je me suis encore trompé">+1</button>
+      </div>
+      <div class="err-body">
+        ${e.wrong ? `<div class="answer-block ans-wrong"><span class="lbl">Ma réponse</span>${esc(e.wrong)}</div>` : ""}
+        <div class="answer-block ans-right"><span class="lbl">Bonne réponse</span>${esc(e.right)}</div>
+        ${e.expl ? `<div class="answer-block ans-expl"><span class="lbl">À retenir</span>${esc(e.expl)}</div>` : ""}
+        <div class="err-actions">
+          <button class="btn btn-sm" data-act="dec" title="Corriger le compteur">−1</button>
+          <button class="btn btn-sm" data-act="edit">✏️ Modifier</button>
+          <button class="btn btn-sm" data-act="master">${e.mastered ? "↩️ Remettre à travailler" : "⭐ Maîtrisée"}</button>
+          <button class="btn btn-sm btn-danger" data-act="del">🗑️ Supprimer</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderList() {
+    let list = filtered();
+    if (activeSubject) list = list.filter((e) => e.subject === activeSubject);
+    const box = $("#list");
+    if (!list.length) {
+      box.innerHTML = `<div class="card empty"><div class="big">🔍</div><p class="muted">${state.errors.length ? "Aucune erreur ne correspond à ces filtres." : "Aucune erreur enregistrée pour l'instant."}</p></div>`;
+      return;
+    }
+    const groups = {};
+    list.forEach((e) => (groups[e.subject] = groups[e.subject] || []).push(e));
+    // Matières triées par total de répétitions (la plus problématique en premier)
+    const order = Object.keys(groups).sort((a, b) =>
+      groups[b].reduce((s, e) => s + e.count, 0) - groups[a].reduce((s, e) => s + e.count, 0) || a.localeCompare(b, "fr"));
+    const sorter = sortFn();
+    box.innerHTML = order.map((s) => {
+      const items = groups[s].sort(sorter);
+      const total = items.reduce((t, e) => t + e.count, 0);
+      return `<div class="subject-group">
+        <h3 class="subject-title">${esc(s)} <span class="muted" style="font-size:.85rem; font-weight:400">${items.length} erreur${items.length > 1 ? "s" : ""} · ${total} répétition${total > 1 ? "s" : ""}</span><span class="line"></span></h3>
+        ${items.map(errCard).join("")}
+      </div>`;
+    }).join("");
+  }
+
+  $("#chips").addEventListener("click", (ev) => {
+    const c = ev.target.closest(".chip");
+    if (!c) return;
+    activeSubject = c.dataset.subj;
+    renderChips(); renderList();
+  });
+  ["#search", "#sort", "#status-filter"].forEach((s) =>
+    $(s).addEventListener("input", () => { renderChips(); renderList(); }));
+
+  $("#list").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-act]");
+    if (!b) return;
+    const card = b.closest(".err");
+    const e = findErr(card.dataset.id);
+    if (!e) return;
+    switch (b.dataset.act) {
+      case "toggle":
+        openIds.has(e.id) ? openIds.delete(e.id) : openIds.add(e.id);
+        card.classList.toggle("open");
+        return;
+      case "inc": incrementError(e); toast(`${e.count} fois — on la reverra plus souvent`); break;
+      case "dec": if (e.count > 1) { e.count--; save(); } break;
+      case "edit": openForm(e); return;
+      case "master": e.mastered = !e.mastered; if (!e.mastered) e.streak = 0; save(); break;
+      case "del":
+        if (!confirm("Supprimer définitivement cette erreur ?")) return;
+        state.errors = state.errors.filter((x) => x.id !== e.id);
+        save(); toast("Erreur supprimée");
+        break;
+    }
+    renderAll();
+  });
+
+  // ---------- Formulaire ----------
+  const overlay = $("#overlay");
+  let dupTarget = null;
+
+  function fillDatalists() {
+    $("#subject-options").innerHTML = allSubjects().map((s) => `<option value="${esc(s)}">`).join("");
+    const subj = $("#f-subject").value;
+    const chapters = [...new Set(state.errors.filter((e) => !subj || e.subject === subj).map((e) => e.chapter).filter(Boolean))];
+    $("#chapter-options").innerHTML = chapters.map((c) => `<option value="${esc(c)}">`).join("");
+  }
+
+  function openForm(e) {
+    $("#err-form").reset();
+    $("#f-id").value = e ? e.id : "";
+    $("#form-title").textContent = e ? "Modifier l'erreur" : "Nouvelle erreur";
+    $("#save-another-btn").style.display = e ? "none" : "";
+    $("#f-subject").value = e ? e.subject : (activeSubject || $("#home-subject").value || state.lastSubject || "");
+    if (e) {
+      $("#f-chapter").value = e.chapter || "";
+      $("#f-question").value = e.question;
+      $("#f-wrong").value = e.wrong || "";
+      $("#f-right").value = e.right;
+      $("#f-expl").value = e.expl || "";
+    } else if (openForm.keepChapter) {
+      $("#f-chapter").value = openForm.keepChapter;
+    }
+    openForm.keepChapter = "";
+    hideDup();
+    fillDatalists();
+    overlay.classList.add("open");
+    setTimeout(() => ($("#f-subject").value ? $("#f-question") : $("#f-subject")).focus(), 30);
+  }
+  function closeForm() { overlay.classList.remove("open"); }
+
+  function hideDup() { dupTarget = null; $("#dup-warning").classList.remove("show"); }
+
+  // Détection de doublon : même matière + question très proche
+  function checkDup() {
+    if ($("#f-id").value) return hideDup();
+    const q = norm($("#f-question").value);
+    const subj = norm($("#f-subject").value);
+    if (q.length < 12) return hideDup();
+    const match = state.errors.find((e) => {
+      if (subj && norm(e.subject) !== subj) return false;
+      const eq = norm(e.question);
+      return eq === q || (q.length >= 20 && (eq.includes(q) || q.includes(eq)));
+    });
+    if (!match) return hideDup();
+    dupTarget = match;
+    $("#dup-text").textContent = match.question.length > 90 ? match.question.slice(0, 90) + "…" : match.question;
+    $("#dup-warning").classList.add("show");
+  }
+
+  $("#f-question").addEventListener("input", checkDup);
+  $("#f-subject").addEventListener("input", () => { fillDatalists(); checkDup(); });
+  $("#dup-inc").addEventListener("click", () => {
+    if (!dupTarget) return;
+    incrementError(dupTarget);
+    toast(`+1 → ${fois(dupTarget.count)}`);
+    closeForm(); renderAll();
+  });
+
+  let submitAnother = false;
+  $("#save-another-btn").addEventListener("click", () => (submitAnother = true));
+  $("#save-btn").addEventListener("click", () => (submitAnother = false));
+
+  $("#err-form").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const data = {
+      subject: $("#f-subject").value.trim(),
+      chapter: $("#f-chapter").value.trim(),
+      question: $("#f-question").value.trim(),
+      wrong: $("#f-wrong").value.trim(),
+      right: $("#f-right").value.trim(),
+      expl: $("#f-expl").value.trim(),
+    };
+    if (!data.subject || !data.question || !data.right) return;
+    const id = $("#f-id").value;
+    if (id) {
+      Object.assign(findErr(id), data);
+      toast("Erreur modifiée");
+    } else {
+      state.errors.push({ id: uid(), ...data, count: 1, createdAt: Date.now(), lastWrong: Date.now(), mastered: false, streak: 0 });
+      toast("Erreur ajoutée ✓");
+    }
+    state.lastSubject = data.subject;
+    if (!state.subjects.includes(data.subject)) state.subjects.push(data.subject);
+    save();
+    if (submitAnother) {
+      openForm.keepChapter = data.chapter;
+      openForm();
+    } else {
+      closeForm();
+    }
+    submitAnother = false;
+    renderAll();
+  });
+
+  $("#cancel-btn").addEventListener("click", closeForm);
+  overlay.addEventListener("mousedown", (ev) => { if (ev.target === overlay) closeForm(); });
+  $("#fab").addEventListener("click", () => openForm());
+
+  // ---------- Raccourcis clavier ----------
+  document.addEventListener("keydown", (ev) => {
+    if (overlay.classList.contains("open")) {
+      if (ev.key === "Escape") closeForm();
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { submitAnother = false; $("#err-form").requestSubmit(); }
+      return;
+    }
+    const tag = (ev.target.tagName || "").toLowerCase();
+    if (["input", "textarea", "select"].includes(tag) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const k = ev.key.toLowerCase();
+    if (k === "n") { ev.preventDefault(); openForm(); return; }
+    if (!$("#view-accueil").classList.contains("active") || !current) return;
+    if (ev.key === " " ) { ev.preventDefault(); if (!revealed) flashAction("reveal"); else flashAction("next"); }
+    else if (ev.key === "ArrowRight") flashAction("next");
+    else if (revealed && k === "r") flashAction("again");
+    else if (revealed && k === "s") flashAction("knew");
+  });
+
+  // ---------- Réglages ----------
+  function renderSettings() {
+    const used = new Set(state.errors.map((e) => e.subject));
+    $("#subj-list").innerHTML = allSubjects().map((s) =>
+      `<span class="subj-item">${esc(s)}${used.has(s) ? `<span class="muted" style="font-size:.8rem; padding:0 8px 0 4px">(${state.errors.filter((e) => e.subject === s).length})</span>`
+        : `<button class="icon-btn" data-del-subj="${esc(s)}" title="Retirer">✕</button>`}</span>`).join("");
+  }
+  $("#subj-list").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-del-subj]");
+    if (!b) return;
+    state.subjects = state.subjects.filter((s) => s !== b.dataset.delSubj);
+    save(); renderSettings();
+  });
+  $("#add-subj-form").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const v = $("#new-subj").value.trim();
+    if (v && !state.subjects.includes(v)) { state.subjects.push(v); save(); toast("Matière ajoutée"); }
+    $("#new-subj").value = "";
+    renderSettings();
+  });
+
+  $("#export-btn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `carnet-erreurs-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $("#import-btn").addEventListener("click", () => $("#import-file").click());
+  $("#import-file").addEventListener("change", async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data || !Array.isArray(data.errors)) throw new Error("format");
+      const replace = state.errors.length && confirm("Remplacer le carnet actuel ?\nOK = remplacer · Annuler = fusionner avec l'actuel");
+      if (replace || !state.errors.length) {
+        state = { errors: data.errors, subjects: data.subjects || DEFAULT_SUBJECTS.slice(), lastSubject: data.lastSubject || "" };
+      } else {
+        const ids = new Set(state.errors.map((e) => e.id));
+        data.errors.forEach((e) => { if (!ids.has(e.id)) state.errors.push(e); });
+        (data.subjects || []).forEach((s) => { if (!state.subjects.includes(s)) state.subjects.push(s); });
+      }
+      save(); current = null; renderAll();
+      toast(`${data.errors.length} erreurs importées`);
+    } catch (e) {
+      alert("Fichier invalide : ce n'est pas une sauvegarde du carnet d'erreurs.");
+    }
+  });
+  $("#wipe-btn").addEventListener("click", () => {
+    if (!confirm("Effacer TOUTES les erreurs ? Pense à exporter d'abord.")) return;
+    if (!confirm("Vraiment sûr ? Cette action est irréversible.")) return;
+    state.errors = []; save(); current = null; renderAll(); toast("Carnet vidé");
+  });
+
+  route();
+})();
+</script>
+</body>
+</html>
